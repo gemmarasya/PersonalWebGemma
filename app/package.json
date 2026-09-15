@@ -1,0 +1,8 @@
+{
+  "name": "gemma-portfolio-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Separate home for mobile application projects.",
+  "scripts": { "start": "expo start" },
+  "dependencies": { "expo": "latest", "react": "latest", "react-native": "latest" }
+}
