@@ -10,6 +10,7 @@
 # environment files
 .env
 .env.*
+!.env.example
 
 # logs
 *.log
@@ -24,3 +25,16 @@ Thumbs.db
 # editor files
 .vscode/
 .idea/
+
+# project-specific
+tracked_files.txt
+__pycache__/
+
+# unused source images (not referenced in code)
+**/assets/projects/studymate-preview.png
+**/assets/projects/Fitur-fitur StudyGroupIUI.jpg
+**/assets/projects/Home study GroupUI.jpg
+**/assets/projects/Manajemen Resiko Keamanan Informasi.jpg
+**/assets/projects/Register and Login StudyGroupUI.jpg
+**/assets/projects/StoryUpdate StudyGroupUI.jpg
+**/assets/projects/StudyFocus StudyGroupUI.jpg

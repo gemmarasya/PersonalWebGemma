@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Mail, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Mail, Menu, X } from 'lucide-react';
 import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { aboutRows, certifications, navItems, personal, portfolio, projects, skills } from '../data/portfolio';
 
@@ -20,23 +21,171 @@ export function Hero({ onNavigate }) {
 }
 
 export function AboutSection() {
-  return <section id="about" className="section container about"><Reveal><SectionHeading eyebrow="01 / About" title={<>A considered<br /><em>approach to systems.</em></>} text="I like understanding how things work, then finding the clearest way to make them useful. My work sits at the intersection of systems, interface, and the small details that make technology feel considered." /></Reveal><Reveal className="about-side" delay={0.12}><div className="info-card">{aboutRows.map(([label, value]) => <div className="info-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></Reveal></section>;
+  return <section id="about" className="section container about"><Reveal><SectionHeading eyebrow="01 / About" title={<>From networks<br /><em>to systems.</em></>} text="I started with Computer and Network Engineering in vocational school, and now study Information Systems at UIN Sunan Ampel Surabaya. Along the way I've worked on a portfolio website, a UI/UX design for a study app, and IT risk and security audit projects for schools. I like understanding how things work, then making them simpler to use." /></Reveal><Reveal className="about-side" delay={0.12}><div className="info-card">{aboutRows.map(([label, value]) => <div className="info-row" key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></Reveal></section>;
 }
 
 export function SkillsSection() {
   return <section id="skills" className="section skills-section"><div className="container"><Reveal><SectionHeading eyebrow="02 / Capabilities" title={<>Tools for turning<br /><em>thought into form.</em></>} /></Reveal><div className="skills-grid">{skills.map(({ label, icon: Icon, items }, index) => <Reveal key={label} delay={index * 0.07}><article className="skill-card"><div className="skill-card-top"><span>{label}</span><Icon size={18} /></div><div className="chip-list">{items.map((item) => <span className="chip" key={item}>{item}</span>)}</div></article></Reveal>)}</div></div></section>;
 }
 
-export function ProjectCard({ project, index }) {
-  return <motion.article className="project-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}><div className={`project-art art-${project.tone}`} role="img" aria-label={`${project.title} project preview`}><span className="project-index">0{index + 1}</span><div className="project-symbol"><span /><span /><span /></div><span className="project-art-label">{project.type}</span></div><div className="project-content"><div><h3>{project.title}</h3><p>{project.text}</p><span className="project-role">ROLE / {project.role}</span></div><div className="project-bottom"><div className="tag-row">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><div className="project-actions"><a href={project.github} aria-label={`View ${project.title} on GitHub`} title="GitHub"><span className="sr-only">GitHub</span><ExternalLink size={16} /></a>{project.demo !== '#' && <a href={project.demo} aria-label={`Open ${project.title} demo`} title="Demo"><span className="sr-only">Demo</span><ArrowUpRight size={16} /></a>}</div></div></div></motion.article>;
+export function ProjectCard({ project, index, onOpen }) {
+  return (
+    <motion.article
+      className="project-card"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.08 }}
+    >
+      <button
+        className={`project-art art-${project.tone}`}
+        onClick={() => project.gallery?.length && onOpen(project)}
+        aria-label={project.gallery?.length ? `View ${project.title} images` : `${project.title} project preview`}
+        style={{ cursor: project.gallery?.length ? 'pointer' : 'default', width: '100%', border: 'none', padding: 0 }}
+      >
+        {project.cover
+          ? <img src={project.cover} alt={`${project.title} cover`} className="project-art-img" />
+          : <><span className="project-index">0{index + 1}</span><div className="project-symbol"><span /><span /><span /></div><span className="project-art-label">{project.type}</span></>
+        }
+        {project.gallery?.length > 1 && (
+          <span className="project-art-count" aria-hidden="true">{project.gallery.length} photos</span>
+        )}
+      </button>
+      <div className="project-content">
+        <div>
+          <h3>{project.title}</h3>
+          <p>{project.text}</p>
+          <span className="project-role">ROLE / {project.role}</span>
+        </div>
+        <div className="project-bottom">
+          <div className="tag-row">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+        </div>
+      </div>
+    </motion.article>
+  );
 }
 
 export function ProjectsSection() {
-  return <section id="projects" className="section container projects"><Reveal><SectionHeading eyebrow="03 / Selected work" title={<>Built to be<br /><em>useful, not noisy.</em></>} text="A growing collection of experiments, interfaces, and systems. Each one is a chance to ask better questions." /></Reveal><motion.div className="project-grid">{projects.map((project, index) => <ProjectCard key={project.title} project={project} index={index} />)}</motion.div></section>;
+  const [modal, setModal] = useState(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const visible = projects.filter((p) => p.visible);
+
+  const openModal = (project) => { setModal(project); setActiveIdx(0); };
+  const closeModal = () => setModal(null);
+  const prev = () => setActiveIdx((i) => (i - 1 + modal.gallery.length) % modal.gallery.length);
+  const next = () => setActiveIdx((i) => (i + 1) % modal.gallery.length);
+
+  return (
+    <section id="projects" className="section container projects">
+      <Reveal>
+        <SectionHeading
+          eyebrow="03 / Selected work"
+          title={<>Built to be<br /><em>useful, not noisy.</em></>}
+          text="A growing collection of experiments, interfaces, and systems. Each one is a chance to ask better questions."
+        />
+      </Reveal>
+      <motion.div className="project-grid">
+        {visible.map((project, index) => (
+          <ProjectCard key={project.title} project={project} index={index} onOpen={openModal} />
+        ))}
+      </motion.div>
+
+      {modal && (
+        <div className="media-modal-overlay" role="dialog" aria-modal="true" aria-label={`${modal.title} gallery`} onClick={closeModal}>
+          <div className="media-modal-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="media-modal-header">
+              <span className="media-modal-title">{modal.title}</span>
+              <button className="media-modal-close" onClick={closeModal} aria-label="Close gallery"><X size={18} /></button>
+            </div>
+            <div className="media-modal-stage">
+              <img
+                src={modal.gallery[activeIdx].src}
+                alt={modal.gallery[activeIdx].alt}
+                className="media-modal-img"
+              />
+            </div>
+            {modal.gallery.length > 1 && (
+              <>
+                <div className="media-modal-nav">
+                  <button onClick={prev} aria-label="Previous image">&#8592;</button>
+                  <span>{activeIdx + 1} / {modal.gallery.length}</span>
+                  <button onClick={next} aria-label="Next image">&#8594;</button>
+                </div>
+                <div className="media-modal-thumbs">
+                  {modal.gallery.map((img, i) => (
+                    <button
+                      key={i}
+                      className={`media-thumb-btn${i === activeIdx ? ' active' : ''}`}
+                      onClick={() => setActiveIdx(i)}
+                      aria-label={img.alt}
+                    >
+                      <img src={img.src} alt={img.alt} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function CertificationSection() {
-  return <section id="licenses" className="section certifications-section"><div className="container"><Reveal><SectionHeading eyebrow="04 / Licenses" title={<>Proof of<br /><em>continued learning.</em></>} text="A growing record of certifications and focused learning milestones." /></Reveal><div className="certification-grid">{certifications.map((certification, index) => <Reveal key={certification.title} delay={index * 0.08}><article className="certification-card"><div className="certificate-preview"><img src={certification.image} alt={`${certification.title} preview`} onError={(event) => { event.currentTarget.style.display = 'none'; }} /><span className="certificate-fallback">CERTIFICATE / 0{index + 1}</span></div><div className="certification-content"><div className="certification-meta"><span>{certification.organization}</span><b>{certification.year}</b></div><h3>{certification.title}</h3><p>{certification.description}</p><a className="button button-quiet" href={certification.link}>View Certificate <ArrowUpRight size={16} /></a></div></article></Reveal>)}</div></div></section>;
+  const [open, setOpen] = useState(null);
+  return (
+    <section id="licenses" className="section certifications-section">
+      <div className="container">
+        <Reveal>
+          <SectionHeading eyebrow="04 / Licenses" title={<>Proof of<br /><em>continued learning.</em></>} text="A growing record of certifications and focused learning milestones." />
+        </Reveal>
+        <div className="certification-grid">
+          {certifications.map((cert, index) => (
+            <Reveal key={cert.title} delay={index * 0.08}>
+              <article className="certification-card">
+                <button
+                  className="certificate-preview"
+                  onClick={() => setOpen(cert.pdfFile)}
+                  aria-label={`Preview certificate: ${cert.title}`}
+                >
+                  {cert.previewImage
+                    ? <img src={cert.previewImage} alt={`${cert.title} certificate preview`} className="cert-preview-img" />
+                    : <div className="cert-pdf-thumb" aria-hidden="true">
+                        <span className="cert-pdf-icon">PDF</span>
+                        <span className="cert-pdf-name">{cert.title}</span>
+                      </div>
+                  }
+                  <span className="cert-click-hint">Click to view</span>
+                </button>
+                <div className="certification-content">
+                  <div className="certification-meta">
+                    <span>{cert.organization}</span>
+                    <b>{cert.year}</b>
+                  </div>
+                  <h3>{cert.title}</h3>
+                  <p>{cert.description}</p>
+                  <a className="button button-quiet" href={cert.link} target="_blank" rel="noreferrer">
+                    View Certificate <ArrowUpRight size={16} />
+                  </a>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      {open && (
+        <div className="cert-modal-overlay" role="dialog" aria-modal="true" aria-label="Certificate viewer" onClick={() => setOpen(null)}>
+          <div className="cert-modal-inner" onClick={(e) => e.stopPropagation()}>
+            <button className="cert-modal-close" onClick={() => setOpen(null)} aria-label="Close certificate viewer">
+              <X size={18} />
+            </button>
+            <iframe src={open} title="Certificate PDF" className="cert-modal-frame" />
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 const socialLinks = [
