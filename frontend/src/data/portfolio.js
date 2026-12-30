@@ -26,13 +26,39 @@ export const personal = { ...portfolio, name: portfolio.fullName };
 export const navItems = ['About', 'Skills', 'Projects', 'Licenses', 'Contact'];
 
 export const skills = [
-  { label: '01 / INTERFACE', icon: Globe2, items: ['HTML', 'CSS', 'JavaScript', 'React', 'Responsive UI'] },
-  { label: '02 / SERVICES', icon: Server, items: ['Java', 'PHP', 'Laravel', 'Node.js', 'REST API'] },
-  { label: '03 / DATABASE', icon: Database, items: ['PostgreSQL', 'MySQL', 'Data modeling', 'SQL'] },
-  { label: '04 / TOOLS', icon: Terminal, items: ['Git', 'GitHub', 'VS Code', 'NetBeans', 'Figma'] },
+  { label: '01 / INTERFACE', icon: Globe2, items: ['HTML', 'CSS', 'JavaScript', 'React', 'Responsive UI', 'TypeScript', 'Next.js', 'Tailwind CSS'] },
+  { label: '02 / SERVICES', icon: Server, items: ['Java', 'PHP', 'Laravel', 'Node.js', 'REST API', 'Gemini API'] },
+  { label: '03 / DATABASE', icon: Database, items: ['PostgreSQL', 'MySQL', 'Data modeling', 'SQL', 'Supabase'] },
+  { label: '04 / TOOLS', icon: Terminal, items: ['Git', 'GitHub', 'VS Code', 'NetBeans', 'Figma', 'Vercel'] },
 ];
 
 export const projects = [
+    {
+      title: 'RadarKas',
+      type: 'Personal Finance Web App',
+      text: 'A personal finance web app for tracking income and expenses in Rupiah, on phone or laptop. Record transactions manually, through AI chat, or by scanning receipts. I came up with the idea, analyzed the system, and worked on full-stack development.',
+      features: [
+        'Manage cash, bank accounts, and e-wallets by purpose (daily, savings, deposit, investment)',
+        'Record income, expenses, and transfers between wallets',
+        'Monthly and yearly dashboard and statistics',
+        'Category budgets and unusual spending alerts',
+        'AI chat and receipt scanning, with results reviewed before saving',
+        'Sign in with email or Google',
+      ],
+      tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Gemini API', 'Vercel'],
+      role: 'Idea Initiator, System Analyst & Full-Stack Developer',
+      credits: [
+        { label: 'Gm.dev', url: 'https://gemma-r.vercel.app/' },
+        { label: 'resteh.code', url: 'https://restehcode.vercel.app/' },
+      ],
+      tone: 'radarkas',
+      cover: '/assets/projects/radarkas-logo.png',
+      coverFit: 'contain',
+      gallery: [],
+      github: '#',
+      demo: 'https://radarkas.vercel.app',
+      visible: true,
+    },
     {
       title: 'StudyMate',
       type: 'UI/UX Design Project',

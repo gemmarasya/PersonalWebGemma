@@ -28,7 +28,12 @@ export function SkillsSection() {
   return <section id="skills" className="section skills-section"><div className="container"><Reveal><SectionHeading eyebrow="02 / Capabilities" title={<>Tools for turning<br /><em>thought into form.</em></>} /></Reveal><div className="skills-grid">{skills.map(({ label, icon: Icon, items }, index) => <Reveal key={label} delay={index * 0.07}><article className="skill-card"><div className="skill-card-top"><span>{label}</span><Icon size={18} /></div><div className="chip-list">{items.map((item) => <span className="chip" key={item}>{item}</span>)}</div></article></Reveal>)}</div></div></section>;
 }
 
-export function ProjectCard({ project, index, onOpen }) {
+export function ProjectCard({ project, index, onOpen, onOpenDetails }) {
+  const hasDemoLink = Boolean(project.demo && project.demo !== '#');
+  const hasGallery = Boolean(project.gallery?.length);
+  const hasFeatures = Boolean(project.features?.length);
+  const isContain = project.coverFit === 'contain';
+
   return (
     <motion.article
       className="project-card"
@@ -38,12 +43,12 @@ export function ProjectCard({ project, index, onOpen }) {
     >
       <button
         className={`project-art art-${project.tone}`}
-        onClick={() => project.gallery?.length && onOpen(project)}
-        aria-label={project.gallery?.length ? `View ${project.title} images` : `${project.title} project preview`}
-        style={{ cursor: project.gallery?.length ? 'pointer' : 'default', width: '100%', border: 'none', padding: 0 }}
+        onClick={() => hasGallery && onOpen(project)}
+        aria-label={hasGallery ? `View ${project.title} images` : `${project.title} project preview`}
+        style={{ cursor: hasGallery ? 'pointer' : 'default', width: '100%', border: 'none', padding: 0 }}
       >
         {project.cover
-          ? <img src={project.cover} alt={`${project.title} cover`} className="project-art-img" />
+          ? <img src={project.cover} alt={`${project.title} cover`} className={`project-art-img${isContain ? ' project-art-img--contain' : ''}`} />
           : <><span className="project-index">0{index + 1}</span><div className="project-symbol"><span /><span /><span /></div><span className="project-art-label">{project.type}</span></>
         }
         {project.gallery?.length > 1 && (
@@ -52,12 +57,54 @@ export function ProjectCard({ project, index, onOpen }) {
       </button>
       <div className="project-content">
         <div>
-          <h3>{project.title}</h3>
+          <h3>
+            {hasDemoLink ? (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-title-link"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span>{project.title}</span>
+                <ArrowUpRight size={16} aria-hidden="true" className="project-title-arrow" />
+              </a>
+            ) : (
+              project.title
+            )}
+          </h3>
           <p>{project.text}</p>
           <span className="project-role">ROLE / {project.role}</span>
+          {project.credits?.length > 0 && (
+            <span className="project-credits">
+              Built by{' '}
+              {project.credits.map((credit, i) => (
+                <span key={credit.label}>
+                  <a
+                    href={credit.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {credit.label}
+                  </a>
+                  {i < project.credits.length - 1 && ' × '}
+                </span>
+              ))}
+            </span>
+          )}
         </div>
         <div className="project-bottom">
           <div className="tag-row">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+          {hasFeatures && (
+            <button
+              type="button"
+              className="project-details-btn"
+              onClick={() => onOpenDetails(project)}
+            >
+              Features
+            </button>
+          )}
         </div>
       </div>
     </motion.article>
@@ -66,6 +113,7 @@ export function ProjectCard({ project, index, onOpen }) {
 
 export function ProjectsSection() {
   const [modal, setModal] = useState(null);
+  const [detailsModal, setDetailsModal] = useState(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const visible = projects.filter((p) => p.visible);
 
@@ -85,7 +133,13 @@ export function ProjectsSection() {
       </Reveal>
       <motion.div className="project-grid">
         {visible.map((project, index) => (
-          <ProjectCard key={project.title} project={project} index={index} onOpen={openModal} />
+          <ProjectCard
+            key={project.title}
+            project={project}
+            index={index}
+            onOpen={openModal}
+            onOpenDetails={setDetailsModal}
+          />
         ))}
       </motion.div>
 
@@ -124,6 +178,36 @@ export function ProjectsSection() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {detailsModal && (
+        <div className="media-modal-overlay" role="dialog" aria-modal="true" aria-label={`${detailsModal.title} details`} onClick={() => setDetailsModal(null)}>
+          <div className="media-modal-inner project-details-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="media-modal-header">
+              <span className="media-modal-title">{detailsModal.title} — Key Features</span>
+              <button className="media-modal-close" onClick={() => setDetailsModal(null)} aria-label="Close details"><X size={18} /></button>
+            </div>
+            <div className="project-details-body">
+              <span className="project-type">{detailsModal.type}</span>
+              <p>{detailsModal.text}</p>
+              <ul className="project-features-list">
+                {detailsModal.features.map((feature) => (
+                  <li key={feature}>{feature}</li>
+                ))}
+              </ul>
+              {detailsModal.demo && detailsModal.demo !== '#' && (
+                <a
+                  href={detailsModal.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button button-primary"
+                >
+                  Open Live App <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}
